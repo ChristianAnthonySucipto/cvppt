@@ -1,98 +1,173 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
+import React, { useEffect, useRef } from 'react';
+import { Dimensions, Image, Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Animated, {
+  Easing,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withTiming
+} from 'react-native-reanimated';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+const { width, height } = Dimensions.get('screen');
 
-export default function HomeScreen() {
+const PowerMeter = ({ label, level }: { label: string, level: number }) => {
+  const progress = useSharedValue(0);
+
+  useEffect(() => {
+    progress.value = withTiming(level, { duration: 2000, easing: Easing.out(Easing.exp) });
+  }, []);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    width: `${progress.value}%`,
+  }));
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View style={styles.meterContainer}>
+      <View style={styles.labelRow}>
+        <Text style={styles.skillLabel}>{label}</Text>
+        <Text style={styles.skillPercent}>{level}%</Text>
+      </View>
+      <View style={styles.track}>
+        <Animated.View style={[styles.bar, animatedStyle]}>
+          <LinearGradient
+            colors={['#1e293b', '#475569']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={{ flex: 1 }}
+          />
+        </Animated.View>
+      </View>
+    </View>
+  );
+};
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+export default function ProfileScreen() {
+  const router = useRouter();
+  const scrollRef = useRef<ScrollView>(null);
+  const textOpacity = useSharedValue(0);
+  const textScale = useSharedValue(0.9);
+
+  useEffect(() => {
+
+    textOpacity.value = withDelay(300, withTiming(1, { duration: 1200 }));
+    textScale.value = withDelay(300, withTiming(1, { duration: 1200, easing: Easing.out(Easing.quad) }));
+  }, []);
+
+
+  const animatedHero = useAnimatedStyle(() => ({
+    opacity: textOpacity.value,
+    transform: [{ scale: textScale.value }],
+  }));
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.videoWrapper}>
+        <Image
+          source={require('../../assets/images/sky_background.png')}
+          style={{ width: width, height: height, position: 'absolute' }}
+          resizeMode="cover"
+        />
+        <LinearGradient 
+          colors={['rgba(255,255,255,0.4)', 'rgba(255,255,255,0.1)', 'rgba(255,255,255,0.4)']}
+          style={{ width: width, height: height, position: 'absolute' }}
+        />
+      </View>
+
+      <View style={styles.navbar}>
+        <View style={styles.navLinks}>
+          <TouchableOpacity onPress={() => router.push('/')}>
+            <Text style={[styles.navLink, { fontWeight: '900', color: '#1e293b', marginLeft: 0 }]}>PROFIL</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push('/explore')}>
+            <Text style={styles.navLink}>PENDIDIKAN</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => router.push('/projects')}>
+            <Text style={styles.navLink}>PROJEK</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <ScrollView 
+        ref={scrollRef}
+        contentContainerStyle={styles.scrollContent} 
+        showsVerticalScrollIndicator={false}
+      >
+        <Animated.View style={[styles.heroContent, animatedHero]}>
+          <View style={styles.photoContainer}>
+            <Image source={require('../../assets/images/foto-sendiri.jpeg')} style={styles.profileImg} />
+          </View>
+          <Text style={styles.heroTitle}>Christian Anthony Sucipto</Text>
+          <Text style={styles.heroSub}>
+            Binus Malang B2028 | AI & Backend. Access the freedom to shape and create the brand of your dreams, turning your most ambitious visions into a vibrant reality.
+          </Text>
+        </Animated.View>
+
+
+        <View style={styles.skillSection}>
+          <Text style={styles.skillSectionTitle}>Skill Mastery</Text>
+          <View style={styles.skillsCard}>
+            <PowerMeter label="C Programming" level={82} />
+            <PowerMeter label="Golang" level={85} />
+            <PowerMeter label="Python" level={92} />
+            <PowerMeter label="Laravel" level={88} />
+            <PowerMeter label="PHP" level={85} />
+          </View>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+  container: { flex: 1 },
+  videoWrapper: { position: 'absolute', width: width, height: height, zIndex: -1 },
+  navbar: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, paddingTop: 40, paddingBottom: 10, zIndex: 10 },
+  navLinks: { 
+    flexDirection: 'row', 
+    alignItems: 'center', 
+    backgroundColor: 'rgba(255,255,255,0.9)', 
+    paddingVertical: 12, 
+    paddingHorizontal: 20, 
+    borderRadius: 25,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 4
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  navLink: { marginLeft: 20, fontSize: 11, fontWeight: '700', color: '#64748b', letterSpacing: 1 },
+  
+  scrollContent: { paddingBottom: 100 },
+  heroContent: { alignItems: 'center', paddingHorizontal: 40, marginTop: height * 0.08 },
+  photoContainer: { width: 120, height: 120, borderRadius: 60, overflow: 'hidden', marginBottom: 10, borderWidth: 2, borderColor: '#fff', elevation: 10 },
+  profileImg: { width: '100%', height: '100%' },
+  heroTitle: { fontSize: 36, fontWeight: '300', color: '#1e293b', textAlign: 'center', letterSpacing: -0.5, lineHeight: 45, fontFamily: 'serif' },
+  heroSub: { 
+    fontSize: 14, 
+    color: '#1e293b', 
+    textAlign: 'center', 
+    marginTop: 20, 
+    lineHeight: 22, 
+    maxWidth: 300, 
+    fontWeight: '500',
+    textShadowColor: 'rgba(255, 255, 255, 0.8)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 2
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
+  
+  skillSection: { marginTop: 80, paddingHorizontal: 30 },
+  skillSectionTitle: { fontSize: 24, fontWeight: '300', color: '#1e293b', textAlign: 'center', marginBottom: 30, fontFamily: 'serif' },
+  skillsCard: { backgroundColor: 'rgba(255,255,255,0.85)', borderRadius: 20, padding: 30, borderWidth: 1, borderColor: 'rgba(255,255,255,0.5)', elevation: 5 },
+
+
+  meterContainer: { marginBottom: 25 },
+  labelRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
+  skillLabel: { fontWeight: '600', color: '#334155', fontSize: 13 },
+  skillPercent: { color: '#1e293b', fontWeight: '800', fontSize: 13 },
+  track: { height: 4, backgroundColor: 'rgba(0,0,0,0.05)', borderRadius: 2, overflow: 'hidden' },
+  bar: { height: '100%', borderRadius: 2 }
 });

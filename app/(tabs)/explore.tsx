@@ -1,112 +1,105 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { LinearGradient } from 'expo-linear-gradient';
+import { useRouter } from 'expo-router';
+import React from 'react';
+import { Dimensions, Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-import { Collapsible } from '@/components/ui/collapsible';
-import { ExternalLink } from '@/components/external-link';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { IconSymbol } from '@/components/ui/icon-symbol';
-import { Fonts } from '@/constants/theme';
+const { width, height } = Dimensions.get('screen');
 
-export default function TabTwoScreen() {
+const EduCard = ({ school, year, level, isLast }: { school: string, year: string, level: string, isLast?: boolean }) => (
+  <View style={styles.timelineRow}>
+    <View style={styles.timelineLeft}>
+      <View style={styles.dot}>
+        <Text style={{ fontSize: 12 }}>🎓</Text>
+      </View>
+      {!isLast && <View style={styles.line} />}
+    </View>
+    
+    <View style={styles.floatingCard}>
+      <LinearGradient colors={['rgba(255,255,255,0.95)', 'rgba(240,249,255,0.9)']} style={styles.cardGradient}>
+        <View style={styles.info}>
+          <Text style={styles.schoolName}>{school}</Text>
+          <Text style={styles.levelName}>{level}</Text>
+          <View style={styles.yearBadge}>
+            <Text style={styles.yearText}>{year}</Text>
+          </View>
+        </View>
+      </LinearGradient>
+    </View>
+  </View>
+);
+
+export default function EducationScreen() {
+  const router = useRouter();
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="chevron.left.forwardslash.chevron.right"
-          style={styles.headerImage}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText
-          type="title"
-          style={{
-            fontFamily: Fonts.rounded,
-          }}>
-          Explore
-        </ThemedText>
-      </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
-      <Collapsible title="File-based routing">
-        <ThemedText>
-          This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
-          sets up the tab navigator.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
-          You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
-      </Collapsible>
-      <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
+    <View style={styles.container}>
+      <View style={styles.backgroundWrapper}>
         <Image
-          source={require('@/assets/images/react-logo.png')}
-          style={{ width: 100, height: 100, alignSelf: 'center' }}
+          source={require('../../assets/images/sky_background.png')}
+          style={{ width: width, height: height, position: 'absolute' }}
+          resizeMode="cover"
         />
-        <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Light and dark mode components">
-        <ThemedText>
-          This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
-        <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
-        </ExternalLink>
-      </Collapsible>
-      <Collapsible title="Animations">
-        <ThemedText>
-          This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={{ fontFamily: Fonts.mono }}>
-            react-native-reanimated
-          </ThemedText>{' '}
-          library to create a waving hand animation.
-        </ThemedText>
-        {Platform.select({
-          ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
-              component provides a parallax effect for the header image.
-            </ThemedText>
-          ),
-        })}
-      </Collapsible>
-    </ParallaxScrollView>
+        <LinearGradient 
+          colors={['rgba(255,255,255,0.3)', 'rgba(255,255,255,0.1)', 'rgba(255,255,255,0.3)']}
+          style={{ width: width, height: height, position: 'absolute' }}
+        />
+      </View>
+
+      <LinearGradient colors={['rgba(255,255,255,0.9)', 'rgba(255,255,255,0.7)']} style={styles.topHeader}>
+        <TouchableOpacity 
+          style={styles.backButton} 
+          onPress={() => router.push('/')}
+        >
+          <Ionicons name="arrow-back" size={24} color="#1e293b" />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>PENDIDIKAN</Text>
+      </LinearGradient>
+
+      <ScrollView contentContainerStyle={{ padding: 20, paddingBottom: 100 }}>
+        <EduCard school="Binus University Malang" level="S1 Teknik Informatika" year="2024 - Sekarang" />
+        <EduCard school="SMAK Santo Albertus Malang" level="Sekolah Menengah Atas" year="2021 - 2024" />
+        <EduCard school="SMPK Santa Maria 2 Malang" level="Sekolah Menengah Pertama" year="2018 - 2021" />
+        <EduCard school="SDK Santa Maria 2 Malang" level="Sekolah Dasar" year="2012 - 2018" />
+        <EduCard school="Wonderbridge Malang" level="Taman Kanak-Kanak" year="2010 - 2012" isLast />
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
-  },
-  titleContainer: {
+  container: { flex: 1 },
+  backgroundWrapper: { position: 'absolute', width: width, height: height, zIndex: -1 },
+  topHeader: { 
+    paddingTop: 60, 
+    paddingBottom: 30, 
+    alignItems: 'center', 
+    borderBottomLeftRadius: 30, 
+    borderBottomRightRadius: 30,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 5,
     flexDirection: 'row',
-    gap: 8,
+    justifyContent: 'center'
   },
+  backButton: {
+    position: 'absolute',
+    left: 20,
+    top: 60,
+    padding: 10,
+    zIndex: 20,
+  },
+  headerTitle: { color: '#1e293b', fontSize: 22, fontWeight: '900', letterSpacing: 2 },
+  timelineRow: { flexDirection: 'row' },
+  timelineLeft: { alignItems: 'center', width: 40, marginRight: 10 },
+  dot: { width: 30, height: 30, borderRadius: 15, backgroundColor: '#fff', justifyContent: 'center', alignItems: 'center', elevation: 5, zIndex: 1, shadowColor: '#0284c7', shadowOpacity: 0.3, shadowRadius: 5 },
+  line: { position: 'absolute', top: 30, bottom: -20, width: 3, backgroundColor: '#fff', borderRadius: 2, opacity: 0.8 },
+  floatingCard: { flex: 1, marginBottom: 20, elevation: 8, shadowColor: '#000', shadowOpacity: 0.1, shadowRadius: 10, borderRadius: 25 },
+  cardGradient: { flexDirection: 'row', padding: 20, borderRadius: 25, alignItems: 'center' },
+  info: { flex: 1 },
+  schoolName: { fontSize: 16, fontWeight: '800', color: '#1e293b' },
+  levelName: { fontSize: 14, color: '#475569', marginTop: 2 },
+  yearBadge: { alignSelf: 'flex-start', backgroundColor: '#1e293b', paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, marginTop: 8 },
+  yearText: { color: '#fff', fontSize: 11, fontWeight: 'bold' }
 });
